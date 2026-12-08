@@ -22,6 +22,18 @@ module Billee {
         valid: bool @< true = this cycle's I2C read succeeded; false = values are stale/last-known and must not be used for fault protection
     }
 
+    @ One sensor's reading as recorded by DataProducer into a data product. The time is taken
+    @ once per InaManager poll, so all 9 sensors of one poll share the same seconds/useconds.
+    struct PowerSample {
+        seconds: U32 @< Time of the poll (ZephyrTime: uptime unless the clock was set), seconds
+        useconds: U32 @< Time of the poll, microseconds part
+        sensor: InaSensorId @< Which physical sensor
+        voltage: F32 @< Volts
+        current: F32 @< Amps
+        power: F32 @< Watts
+        valid: bool @< false = the I2C read failed and the values are stale
+    }
+
     @ Voltage/current fault thresholds for one subsystem. Used both as the FPManager
     @ per-subsystem parameter type and as the matching telemetry point.
     struct PowerBounds {

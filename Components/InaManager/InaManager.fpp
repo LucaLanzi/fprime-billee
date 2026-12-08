@@ -5,12 +5,15 @@ module Billee {
         @ Output port allowing to connect to an I2c bus driver for writeRead operations to the INA780B sensors
         output port busWriteRead: Drv.I2cWriteRead
 
-        @ Async scheduler input port to poll power data from the sensors
-        async input port run: Svc.Sched
+        @ Async scheduler input port to poll power data from the sensors. `drop` on overflow: a
+        @ poll on a slow or dead I2C bus (100 ms timeout per transfer, 9 sensors) can outlast the
+        @ 10 Hz tick, and a full queue must skip polls, not assert in the rate group's thread
+        @ (which would also stop the uplink rateGroup1 drives).
+        async input port run: Svc.Sched drop
 
-        @ Forwards each successfully-read sensor's power reading to FPManager, tagged
-        @ with the subsystem it belongs to
-        output port powerReadingOut: Billee.PowerReadingPort
+        @ Forwards each sensor's power reading, tagged with the subsystem it belongs to.
+        @ Every connected index gets every reading: [0] FPManager, [1] DataProducer.
+        output port powerReadingOut: [2] Billee.PowerReadingPort
 
         @ Telemetry for the drivetrain motor 1 INA780B (I2C0, 0x40)
         telemetry DRIVE1_POWER: PowerReading id 0

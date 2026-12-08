@@ -91,7 +91,11 @@ void InaManager ::run_handler(FwIndexType portNum, U32 context) {
             }
         }
         this->writeTelemetry(i, reading);
-        this->powerReadingOut_out(0, this->subsystemForIndex[i], reading);
+        for (FwIndexType port = 0; port < this->getNum_powerReadingOut_OutputPorts(); port++) {
+            if (this->isConnected_powerReadingOut_OutputPort(port)) {
+                this->powerReadingOut_out(port, this->subsystemForIndex[i], reading);
+            }
+        }
     }
 
     if (anyFailed) {

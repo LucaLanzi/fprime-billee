@@ -8,8 +8,9 @@ module Billee {
         @ Output port allowing to connect to an I2c bus driver for writeRead operations to the mcp9808 temp sensors
         output port mcpWriteRead: Drv.I2cWriteRead
 
-        @ Async scheduler input port to poll temp data from the sensors
-        async input port run: Svc.Sched
+        @ Async scheduler input port to poll temp data from the sensors. `drop` on overflow: a
+        @ slow or dead I2C bus must skip polls, not assert in the rate group's thread.
+        async input port run: Svc.Sched drop
 
         @ Forwards each sensor's thermal reading to FPManager, tagged with the subsystem it
         @ belongs to. The shared arm/science sensor is broadcast twice: once as ARM, once as
